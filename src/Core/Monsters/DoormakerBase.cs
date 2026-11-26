@@ -220,6 +220,12 @@ public abstract class DoormakerBase : ModMonsterTemplate
 
     protected async Task Close()
     {
+        foreach (var power in Creature.GetPowerInstances<ImpaledPower>().ToList())
+        {
+            await power.DislodgeAllArrows(new BlockingPlayerChoiceContext(), null);
+            await PowerCmd.Remove(power);
+        }
+
         OriginalMaxHp = Creature.MaxHp;
         OriginalHp = Creature.CurrentHp;
         await CreatureCmd.SetMaxAndCurrentHp(Creature, 999999999);

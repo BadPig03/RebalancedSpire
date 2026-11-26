@@ -107,8 +107,7 @@ public sealed class TaintedPlusPower : ModPowerTemplate
         CardsPlayed = DynamicVars.Cards.IntValue;
         foreach (var card in allCards)
         {
-            var tainted = (Tainted?) card.Affliction;
-            if (tainted == null)
+            if (card.Affliction is not Tainted tainted)
             {
                 continue;
             }

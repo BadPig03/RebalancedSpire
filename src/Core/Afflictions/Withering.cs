@@ -49,7 +49,7 @@ public sealed class Withering : ModAfflictionTemplate
 
     public override async Task AfterCardExhausted(PlayerChoiceContext choiceContext, CardModel card, bool causedByEthereal)
     {
-        if (card is not Wither wither)
+        if (card is not Wither wither || !ReferenceEquals(wither.Affliction, this))
         {
             return;
         }

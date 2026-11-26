@@ -184,16 +184,20 @@ public partial class NModChangelogsScreen : Control, IScreenContext
         _changelogsPaths ??= (from fileName in DirAccess.GetFilesAt("res://RebalancedSpire/localization/zhs/changelogs") select "res://RebalancedSpire/localization/zhs/changelogs/" + fileName).Reverse().ToList();
         LoadChangelogsText(_changelogsPaths[_index]);
         ActiveScreenContext.Instance.Update();
-        NHotkeyManager.Instance?.PushHotkeyReleasedBinding(MegaInput.left, PreviousChangelog);
-        NHotkeyManager.Instance?.PushHotkeyReleasedBinding(MegaInput.right, NextChangelog);
-        NHotkeyManager.Instance?.PushHotkeyReleasedBinding(MegaInput.pauseAndBack, Close);
+        var hotkeyManager = NHotkeyManager.Instance;
+        hotkeyManager?.AddBlockingScreen(this);
+        hotkeyManager?.PushHotkeyReleasedBinding(MegaInput.left, this, PreviousChangelog);
+        hotkeyManager?.PushHotkeyReleasedBinding(MegaInput.right, this, NextChangelog);
+        hotkeyManager?.PushHotkeyReleasedBinding(MegaInput.pauseAndBack, this, Close);
     }
 
     private void Close()
     {
-        NHotkeyManager.Instance?.RemoveHotkeyReleasedBinding(MegaInput.left, PreviousChangelog);
-        NHotkeyManager.Instance?.RemoveHotkeyReleasedBinding(MegaInput.right, NextChangelog);
-        NHotkeyManager.Instance?.RemoveHotkeyReleasedBinding(MegaInput.pauseAndBack, Close);
+        var hotkeyManager = NHotkeyManager.Instance;
+        hotkeyManager?.RemoveBlockingScreen(this);
+        hotkeyManager?.RemoveHotkeyReleasedBinding(MegaInput.left, this, PreviousChangelog);
+        hotkeyManager?.RemoveHotkeyReleasedBinding(MegaInput.right, this, NextChangelog);
+        hotkeyManager?.RemoveHotkeyReleasedBinding(MegaInput.pauseAndBack, this, Close);
         _changelogsButton?.Disable();
         _changelogsButton?.SetVisible(false);
         _backButton?.Disable();
