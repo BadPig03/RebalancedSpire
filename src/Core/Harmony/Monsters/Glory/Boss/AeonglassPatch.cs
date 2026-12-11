@@ -37,7 +37,8 @@ public static class AeonglassPatch
 
     private static async Task AfterAddedToRoom(Aeonglass instance)
     {
-        NRunMusicController.Instance?.UpdateMusicParameter("queen_progress", 1f);
+        var musicParameter = instance.CombatState.Encounter?.CustomBgm == "event:/music/act3_boss_aeonglass" ? "aeonglass_progress" : "queen_progress";
+        NRunMusicController.Instance?.UpdateMusicParameter(musicParameter, 1f);
         await PowerCmd.Apply<ArtifactPower>(new ThrowingPlayerChoiceContext(), instance.Creature, ArtifactPowerAmount, instance.Creature, null);
     }
 

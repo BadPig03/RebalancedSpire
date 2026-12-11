@@ -14,39 +14,23 @@ public static class AttackCommandPatch
 {
     private static bool Disabled => !RebalancedSpireRuntimeSettings.Current.Doormaker;
 
-    [HarmonyPatch(typeof(AttackCommand), "TargetingRandomOpponents")]
+    [HarmonyPatch(typeof(AttackCommand), nameof(AttackCommand.TargetingRandomOpponents))]
     [HarmonyPrefix]
     [UsedImplicitly]
-    private static bool PreFix_TargetingRandomOpponents(AttackCommand __instance, CombatState combatState, bool allowDuplicates, ref AttackCommand __result)
+    private static bool PreFix_TargetingRandomOpponents(AttackCommand __instance, ICombatState combatState, ref AttackCommand __result)
     {
-        if (Disabled)
+        if (Disabled || !combatState.ContainsMonster<DoormakerBase>())
         {
             return true;
         }
 
-        if (!combatState.ContainsMonster<DoormakerBase>())
+        var attacker = __instance.Attacker;
+        if (attacker == null || (!attacker.HasPower<OmnidynamicsPower>() && attacker.PetOwner?.Creature.HasPower<OmnidynamicsPower>() == false))
         {
             return true;
         }
 
-        if (__instance._singleTarget != null) {
-            throw new InvalidOperationException("Targets already set.");
-        }
-        if (__instance._combatState != null) {
-            throw new InvalidOperationException("Already set to target opponents of attacker.");
-        }
-        if (__instance.Attacker == null) {
-            throw new InvalidOperationException("We require an attacker to be able to grab its opponents.");
-        }
-
-        if (!__instance.Attacker.HasPower<OmnidynamicsPower>() && __instance.Attacker.PetOwner?.Creature.HasPower<OmnidynamicsPower>() == false)
-        {
-            return true;
-        }
-
-        __instance._combatState = combatState;
-        __instance.TargetSide = __instance.Attacker?.Side == CombatSide.Enemy ? CombatSide.Player : CombatSide.Enemy;
-        __result = __instance;
+        __result = __instance.TargetingAllOpponents(combatState);
         return false;
     }
 }

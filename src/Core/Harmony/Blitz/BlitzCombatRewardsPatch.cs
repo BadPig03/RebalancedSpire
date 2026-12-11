@@ -37,7 +37,8 @@ public static class BlitzCombatRewardsPatch
             return true;
         }
 
-        rewards.Add(new CardReward(BlitzRunModel.GetCardRewardOptions(player, cardRarity), 3, player));
+        var options = CardCreationOptions.ForNonCombatWithUniformOdds([player.Character.CardPool], card => card.Rarity == cardRarity).WithFlags(CardCreationFlags.NoUpgradeRoll | CardCreationFlags.IsFromCombat);
+        rewards.Add(new CardReward(options, 3, player));
         switch (combat.RoomType)
         {
             case RoomType.Monster when combat.Encounter.IsWeak:

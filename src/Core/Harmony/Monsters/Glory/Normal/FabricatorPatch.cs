@@ -31,6 +31,11 @@ public class FabricatorPatch
 
     private static async Task SpawnBot(Fabricator instance, IEnumerable<MonsterModel> options)
     {
+        var combatState = instance.CombatState;
+        if (instance.Creature.IsDead || !combatState.IsLiveCombat() || !CombatManager.Instance.IsInProgress)
+        {
+            return;
+        }
         var bots = options.Where(m => m != instance._lastSpawned).ToList();
         var spawnBot = instance._lastSpawned = instance.RunRng.MonsterAi.NextItem(bots);
         if (spawnBot == null)
@@ -38,7 +43,7 @@ public class FabricatorPatch
             return;
         }
 
-        var bot = await CreatureCmd.Add(spawnBot.ToMutable(), instance.CombatState, CombatSide.Enemy, instance.CombatState.Encounter?.GetNextSlot(instance.CombatState));
+        var bot = await CreatureCmd.Add(spawnBot.ToMutable(), combatState, CombatSide.Enemy, combatState.Encounter?.GetNextSlot(combatState));
         await PowerCmd.Apply<MinionPower>(new ThrowingPlayerChoiceContext(), bot, MinionPowerAmount, instance.Creature, null);
         await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), instance.Creature, new DamageVar(FabricatorPower.GetSpawnBotDamage(instance.Creature), DamageProps.nonCardHpLoss | ValueProp.SkipHurtAnim), instance.Creature);
     }
